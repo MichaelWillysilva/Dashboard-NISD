@@ -181,8 +181,12 @@ function renderTeamBadges(members) {
       portrait.append(photo);
     }
 
-    const personName = document.createElement("strong");
+    const personName = document.createElement("button");
+    personName.type = "button";
     personName.className = "lanyard-name";
+    personName.dataset.memberId = member.id;
+    personName.setAttribute("aria-label", `Filtrar demandas de ${name}`);
+    personName.setAttribute("aria-pressed", String(elements.memberFilter.value === member.id));
     personName.textContent = name;
 
     const role = document.createElement("span");
@@ -198,6 +202,19 @@ function renderTeamBadges(members) {
     elements.teamBadges.append(badge);
   }
 }
+
+function updateTeamBadgeSelection() {
+  for (const badgeName of elements.teamBadges.querySelectorAll(".lanyard-name")) {
+    badgeName.setAttribute("aria-pressed", String(badgeName.dataset.memberId === elements.memberFilter.value));
+  }
+}
+
+elements.teamBadges.addEventListener("click", (event) => {
+  const badgeName = event.target.closest(".lanyard-name");
+  if (!badgeName) return;
+  elements.memberFilter.value = badgeName.dataset.memberId;
+  elements.memberFilter.dispatchEvent(new Event("change", { bubbles: true }));
+});
 
 elements.teamBadges.addEventListener("pointermove", (event) => {
   if (event.pointerType !== "mouse" || !event.movementX) return;
@@ -447,6 +464,7 @@ async function loadData(showToast = false) {
     state.data = data;
     renderTeamBadges(data.members);
     populateFilters(data);
+    updateTeamBadgeSelection();
     elements.lastRead.textContent = formatDate(data.loadedAt, true);
     renderDashboard();
     if (showToast) showMessage("Dados atualizados com sucesso.", false);
@@ -468,12 +486,16 @@ function showMessage(message, isError) {
 }
 
 for (const filter of [elements.listFilter, elements.priorityFilter, elements.memberFilter]) {
-  filter.addEventListener("change", renderDashboard);
+  filter.addEventListener("change", () => {
+    if (filter === elements.memberFilter) updateTeamBadgeSelection();
+    renderDashboard();
+  });
 }
 document.querySelector("#clear-filters").addEventListener("click", () => {
   elements.listFilter.value = "";
   elements.priorityFilter.value = "";
   elements.memberFilter.value = "";
+  updateTeamBadgeSelection();
   renderDashboard();
 });
 elements.refresh.addEventListener("click", () => loadData(true));
