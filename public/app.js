@@ -1,5 +1,17 @@
 const state = { data: null, charts: {} };
 const EMPTY_MEMBER_LABEL = "Todos do NISD";
+const TEAM_BADGE_DETAILS = {
+  "6ac62f6e52ca8e3a4e5c62fd": { name: "Eliete Guizilini" },
+  "6ac783cb2842b655d7475c48": { name: "Flavia Pimenta" },
+  "65c28d9bdea645f0affb50bc": { name: "Hassan Melo" },
+  "6ac8e97d9110b282b5934b75": { name: "Irani Pimenta" },
+  "6ada734f0770b0cc27683490": { name: "Israel Severino" },
+  "6079c7ceafc7cf55b26c1f0a": { name: "Juliano Tente" },
+  "6ac62864e15a03eb68b33e59": { name: "Lídice Betlem" },
+  "6a733162bfea389a63f76115": { name: "Lucas Neviton" },
+  "6ac62472fcac2d217e5c4aba": { name: "Michael Willy" },
+  "6ac8f8c33b6960edf0ee64f2": { name: "Wellington Junior" },
+};
 
 const palette = {
   blue: "#4777df",
@@ -22,9 +34,12 @@ const elements = {
   table: document.querySelector("#cards-table"),
   tableCount: document.querySelector("#table-count"),
   historyNote: document.querySelector("#history-note"),
+  teamLanyard: document.querySelector("#team-lanyard"),
+  teamBadges: document.querySelector("#team-badges"),
   refresh: document.querySelector("#refresh-button"),
   toast: document.querySelector("#toast"),
 };
+const lanyardSwingTimers = new WeakMap();
 
 const priorityColors = {
   alta: "priority-alta",
@@ -122,6 +137,82 @@ function renderSummary(cards, now) {
   document.querySelector("#unassigned-cards").textContent = counts.unassigned;
   document.querySelector("#completed-due").textContent = counts.completedDue;
 }
+
+function renderTeamBadges(members) {
+  elements.teamBadges.replaceChildren();
+  elements.teamLanyard.hidden = members.length === 0;
+
+  const sortedMembers = members
+    .map((member) => ({ member, name: TEAM_BADGE_DETAILS[member.id]?.name || member.name }))
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+
+  for (const [index, { member, name }] of sortedMembers.entries()) {
+    const details = TEAM_BADGE_DETAILS[member.id] || {};
+    const badge = document.createElement("article");
+    badge.className = "lanyard-badge";
+    badge.style.setProperty("--badge-tone", ["#4777df", "#e76a6b", "#e6ad48", "#51ae87", "#9276d1"][index % 5]);
+
+    const ring = document.createElement("span");
+    ring.className = "lanyard-ring";
+    ring.setAttribute("aria-hidden", "true");
+
+    const strap = document.createElement("span");
+    strap.className = "lanyard-strap";
+    strap.setAttribute("aria-hidden", "true");
+
+    const clip = document.createElement("span");
+    clip.className = "lanyard-clip";
+    clip.setAttribute("aria-hidden", "true");
+
+    const card = document.createElement("div");
+    card.className = "lanyard-card";
+
+    const portrait = document.createElement("span");
+    portrait.className = "lanyard-portrait";
+    portrait.setAttribute("aria-hidden", "true");
+    portrait.textContent = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toLocaleUpperCase("pt-BR");
+
+    if (details.image) {
+      const photo = document.createElement("img");
+      photo.className = "lanyard-photo";
+      photo.src = details.image;
+      photo.alt = "";
+      photo.addEventListener("error", () => photo.remove(), { once: true });
+      portrait.append(photo);
+    }
+
+    const personName = document.createElement("strong");
+    personName.className = "lanyard-name";
+    personName.textContent = name;
+
+    const role = document.createElement("span");
+    role.className = "lanyard-role";
+    role.textContent = details.role || "Cargo a definir";
+
+    card.append(portrait, personName, role);
+    const hang = document.createElement("span");
+    hang.className = "lanyard-hang";
+    hang.style.setProperty("--sway-delay", `${-(index % 8) * 0.19}s`);
+    hang.append(strap, clip, card);
+    badge.append(ring, hang);
+    elements.teamBadges.append(badge);
+  }
+}
+
+elements.teamBadges.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse" || !event.movementX) return;
+  const badge = event.target.closest(".lanyard-badge");
+  const hang = badge && badge.querySelector(".lanyard-hang");
+  if (!hang) return;
+
+  const kick = Math.max(-12, Math.min(12, -event.movementX * 0.8));
+  hang.style.setProperty("--swing-kick", `${kick}deg`);
+  hang.classList.remove("is-swinging");
+  void hang.offsetWidth;
+  hang.classList.add("is-swinging");
+  clearTimeout(lanyardSwingTimers.get(hang));
+  lanyardSwingTimers.set(hang, setTimeout(() => hang.classList.remove("is-swinging"), 1000));
+});
 
 function updateChart(name, canvasId, config) {
   if (state.charts[name]) state.charts[name].destroy();
@@ -354,6 +445,7 @@ async function loadData(showToast = false) {
     if (!response.ok) throw new Error(`O servidor respondeu com status ${response.status}.`);
     const data = await response.json();
     state.data = data;
+    renderTeamBadges(data.members);
     populateFilters(data);
     elements.lastRead.textContent = formatDate(data.loadedAt, true);
     renderDashboard();

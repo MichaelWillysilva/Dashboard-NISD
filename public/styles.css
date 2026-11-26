@@ -51,6 +51,31 @@ h1 { margin-bottom: 7px; font: 800 30px/1.2 "Segoe UI", Arial, sans-serif; lette
 .updated-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 .updated-label { display: block; margin-bottom: 3px; color: #8995a5; font-size: 9px; font-weight: 700; letter-spacing: .8px; }
 .updated-box strong { color: #33445b; font-size: 11px; font-weight: 700; }
+.lanyard-section { margin: 0 0 24px; }
+.lanyard-scroll { overflow-x: auto; padding: 18px 4px 5px; scrollbar-color: #cbd4e0 transparent; scrollbar-width: thin; }
+.lanyard-list { position: relative; display: flex; justify-content: space-between; gap: 8px; min-width: 0; padding: 0 8px; }
+.lanyard-list::before { position: absolute; top: 4px; right: 0; left: 0; height: 6px; border-radius: 99px; background: linear-gradient(180deg, #f8fafc 0%, #aeb8c5 38%, #7d8998 62%, #dce2e9 100%); box-shadow: 0 2px 3px #17243524; content: ""; }
+.lanyard-badge { position: relative; flex: 1 1 0; min-width: 0; max-width: 126px; height: 165px; text-align: center; }
+.lanyard-ring { position: absolute; top: 0; left: 50%; width: 13px; height: 15px; border: 3px solid #aeb8c5; border-radius: 50%; transform: translateX(-50%); }
+.lanyard-hang { position: absolute; inset: 0; transform-origin: 50% 7px; animation: lanyard-rest 2.8s ease-in-out infinite alternate; animation-delay: var(--sway-delay, 0s); }
+.lanyard-hang.is-swinging { animation: lanyard-swing 950ms cubic-bezier(.33,.07,.25,1) both; animation-delay: 0s; }
+.lanyard-strap { position: absolute; top: 13px; left: 50%; width: 11px; height: 28px; background: linear-gradient(90deg, color-mix(in srgb, var(--badge-tone), #000 22%), var(--badge-tone) 45%, color-mix(in srgb, var(--badge-tone), #fff 22%) 58%, var(--badge-tone)); transform: translateX(-50%); }
+.lanyard-clip { position: absolute; top: 36px; left: 50%; width: 24px; height: 10px; border: 2px solid #9da9b7; border-radius: 3px 3px 6px 6px; background: linear-gradient(90deg, #cbd3dd, #f8fafc, #9ca8b6); transform: translateX(-50%); }
+.lanyard-card { position: absolute; top: 39px; left: 0; display: flex; width: 100%; min-width: 0; min-height: 126px; flex-direction: column; align-items: center; padding: 12px 6px 10px; overflow: hidden; border: 1px solid #e3e8ef; border-radius: 9px; background: #fff; box-shadow: 0 5px 13px #17243512; }
+.lanyard-card::before { position: absolute; top: 0; right: 0; left: 0; height: 5px; background: var(--badge-tone); content: ""; }
+.lanyard-portrait { position: relative; display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; overflow: hidden; border: 3px solid #fff; border-radius: 50%; background: color-mix(in srgb, var(--badge-tone), #fff 86%); color: var(--badge-tone); font-size: 12px; font-weight: 800; box-shadow: 0 1px 5px #17243520; }
+.lanyard-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lanyard-name { display: -webkit-box; max-width: 100%; margin-top: 7px; overflow: hidden; color: #34445a; font-size: 9px; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.lanyard-role { max-width: 100%; margin-top: 4px; overflow: hidden; color: #8995a5; font-size: 9px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes lanyard-rest { from { transform: rotate(-1.25deg); } to { transform: rotate(1.25deg); } }
+@keyframes lanyard-swing {
+  0% { transform: rotate(0); }
+  18% { transform: rotate(var(--swing-kick, 8deg)); }
+  42% { transform: rotate(calc(var(--swing-kick, 8deg) * -.62)); }
+  65% { transform: rotate(calc(var(--swing-kick, 8deg) * .34)); }
+  83% { transform: rotate(calc(var(--swing-kick, 8deg) * -.15)); }
+  100% { transform: rotate(0); }
+}
 .filters { display: flex; align-items: center; gap: 12px; padding: 12px 15px; margin-bottom: 17px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); box-shadow: var(--shadow); }
 .filter-heading { display: flex; align-items: center; gap: 7px; margin-right: 4px; color: #56677d; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .filter-icon { color: #8492a6; font-size: 17px; }
@@ -149,6 +174,8 @@ tbody tr:hover { background: #fbfcfe; }
   .intro-copy { max-width: 340px; font-size: 12px; line-height: 1.5; }
   .updated-box { min-width: 0; padding: 8px 10px; }
   .updated-icon { width: 27px; height: 27px; }
+  .lanyard-list { width: max-content; min-width: 100%; }
+  .lanyard-badge { flex: 0 0 104px; }
   .filters { gap: 9px; padding: 10px; }
   .filter-heading { flex: 0 0 100%; }
   .filter-control { min-width: 0; flex: 1 1 100%; padding: 6px 0 6px 8px; border-top: 1px solid #edf0f5; border-left: 0; }
