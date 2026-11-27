@@ -1,11 +1,6 @@
-<<<<<<< HEAD
-﻿node_modules/
-.vercel/
-=======
 node_modules/
 .vercel/
 .env
 .env.*
 !.env.example
 npm-debug.log*
->>>>>>> b851b31977bcda101a1facf2201322d34905ad2a
