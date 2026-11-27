@@ -5,7 +5,6 @@
   "description": "Dashboard local para exportacao do quadro NISD do Trello",
   "main": "server.js",
   "scripts": {
-    "build": "node -e \"process.exit(0)\"",
     "start": "node server.js"
   },
   "dependencies": {
