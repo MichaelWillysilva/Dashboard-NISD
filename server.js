@@ -182,11 +182,6 @@ function getNetworkAddresses() {
 
 app.use(express.static(PUBLIC_DIR));
 
-<<<<<<< HEAD
-app.get("/api/dados", (request, response) => {
-  if (!boardData) {
-    return response.status(503).json({ error: "Os dados do quadro ainda nao foram carregados." });
-=======
 app.get("/api/dados", async (request, response) => {
   if (!boardData) {
     try {
@@ -195,7 +190,6 @@ app.get("/api/dados", async (request, response) => {
       console.error(`Falha ao carregar a exportacao do Trello: ${error.message}`);
       return response.status(503).json({ error: "Os dados do quadro nao puderam ser carregados." });
     }
->>>>>>> b851b31977bcda101a1facf2201322d34905ad2a
   }
   return response.json({ ...boardData, loadedAt });
 });
@@ -217,12 +211,6 @@ async function startServer() {
   });
 }
 
-<<<<<<< HEAD
-startServer().catch((error) => {
-  console.error(`Nao foi possivel iniciar o dashboard: ${error.message}`);
-  process.exitCode = 1;
-});
-=======
 if (require.main === module) {
   startServer().catch((error) => {
     console.error(`Nao foi possivel iniciar o dashboard: ${error.message}`);
@@ -231,4 +219,3 @@ if (require.main === module) {
 }
 
 module.exports = app;
->>>>>>> b851b31977bcda101a1facf2201322d34905ad2a
