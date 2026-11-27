@@ -51,6 +51,7 @@ h1 { margin-bottom: 7px; font: 800 30px/1.2 "Segoe UI", Arial, sans-serif; lette
 .updated-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 .updated-label { display: block; margin-bottom: 3px; color: #8995a5; font-size: 9px; font-weight: 700; letter-spacing: .8px; }
 .updated-box strong { color: #33445b; font-size: 11px; font-weight: 700; }
+<<<<<<< HEAD
 .intro { position: relative; min-height: 132px; }
 .mascot-button { position: absolute; top: -14px; left: 53%; display: grid; width: 160px; height: 170px; justify-items: center; padding: 0; overflow: hidden; border: 0; background: transparent; cursor: pointer; transform: translateX(-50%); }
 .mascot-button:focus-visible { border-radius: 12px; outline: 2px solid var(--blue); outline-offset: -2px; }
@@ -70,6 +71,8 @@ h1 { margin-bottom: 7px; font: 800 30px/1.2 "Segoe UI", Arial, sans-serif; lette
   .mascot-image { animation: none; }
   .mascot-glow { transition: none; }
 }
+=======
+>>>>>>> b851b31977bcda101a1facf2201322d34905ad2a
 .lanyard-section { margin: 0 0 24px; }
 .lanyard-scroll { overflow-x: auto; padding: 18px 4px 5px; scrollbar-color: #cbd4e0 transparent; scrollbar-width: thin; }
 .lanyard-list { position: relative; display: flex; justify-content: space-between; gap: 8px; min-width: 0; padding: 0 8px; }
@@ -87,6 +90,10 @@ h1 { margin-bottom: 7px; font: 800 30px/1.2 "Segoe UI", Arial, sans-serif; lette
 .lanyard-name { display: -webkit-box; max-width: 100%; margin-top: 7px; padding: 0; overflow: hidden; border: 0; background: transparent; color: #34445a; font: inherit; font-size: 9px; font-weight: 700; line-height: 1.25; cursor: pointer; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .lanyard-name:hover, .lanyard-name[aria-pressed="true"] { color: var(--badge-tone); text-decoration: underline; text-underline-offset: 2px; }
 .lanyard-name:focus-visible { border-radius: 2px; outline: 2px solid var(--badge-tone); outline-offset: 2px; }
+<<<<<<< HEAD
+=======
+.lanyard-role { max-width: 100%; margin-top: 4px; overflow: hidden; color: #8995a5; font-size: 9px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+>>>>>>> b851b31977bcda101a1facf2201322d34905ad2a
 @keyframes lanyard-rest { from { transform: rotate(-1.25deg); } to { transform: rotate(1.25deg); } }
 @keyframes lanyard-swing {
   0% { transform: rotate(0); }
@@ -189,6 +196,7 @@ tbody tr:hover { background: #fbfcfe; }
   .brand-subtitle { font-size: 11px; }
   .refresh-button { padding: 8px 10px; }
   main { padding-top: 23px; }
+<<<<<<< HEAD
   .intro { min-height: 0; align-items: flex-start; flex-direction: column; margin-bottom: 19px; }
   .mascot-button { top: -5px; right: -5px; left: auto; width: 100px; height: 112px; transform: none; }
   .mascot-glow { top: 18px; width: 72px; height: 72px; }
@@ -196,6 +204,11 @@ tbody tr:hover { background: #fbfcfe; }
   .mascot-caption { bottom: 0; font-size: 8px; }
   h1 { font-size: 27px; }
   .intro-copy { max-width: calc(100% - 112px); font-size: 12px; line-height: 1.5; }
+=======
+  .intro { align-items: flex-start; flex-direction: column; margin-bottom: 19px; }
+  h1 { font-size: 27px; }
+  .intro-copy { max-width: 340px; font-size: 12px; line-height: 1.5; }
+>>>>>>> b851b31977bcda101a1facf2201322d34905ad2a
   .updated-box { min-width: 0; padding: 8px 10px; }
   .updated-icon { width: 27px; height: 27px; }
   .lanyard-list { width: max-content; min-width: 100%; }

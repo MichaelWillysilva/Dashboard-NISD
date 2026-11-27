@@ -189,7 +189,15 @@ function renderTeamBadges(members) {
     personName.setAttribute("aria-pressed", String(elements.memberFilter.value === member.id));
     personName.textContent = name;
 
+<<<<<<< HEAD
     card.append(portrait, personName);
+=======
+    const role = document.createElement("span");
+    role.className = "lanyard-role";
+    role.textContent = details.role || "Cargo a definir";
+
+    card.append(portrait, personName, role);
+>>>>>>> b851b31977bcda101a1facf2201322d34905ad2a
     const hang = document.createElement("span");
     hang.className = "lanyard-hang";
     hang.style.setProperty("--sway-delay", `${-(index % 8) * 0.19}s`);
@@ -496,6 +504,7 @@ document.querySelector("#clear-filters").addEventListener("click", () => {
 });
 elements.refresh.addEventListener("click", () => loadData(true));
 
+<<<<<<< HEAD
 const mascotButton = document.querySelector("#mascot-button");
 const mascotImage = document.querySelector("#mascot-image");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -519,5 +528,7 @@ reducedMotion.addEventListener("change", (event) => {
   if (event.matches) setMascotPlaying(false);
 });
 
+=======
+>>>>>>> b851b31977bcda101a1facf2201322d34905ad2a
 loadData();
 window.setInterval(() => loadData(), 30000);
