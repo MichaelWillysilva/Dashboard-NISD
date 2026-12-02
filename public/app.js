@@ -1,4 +1,4 @@
-const state = { data: null, charts: {} };
+const state = { data: null, charts: {}, memberId: "" };
 const EMPTY_MEMBER_LABEL = "Todos do NISD";
 const TEAM_BADGE_DETAILS = {
   "6ac62f6e52ca8e3a4e5c62fd": { name: "Eliete Guizilini" },
@@ -29,7 +29,6 @@ const palette = {
 const elements = {
   listFilter: document.querySelector("#list-filter"),
   priorityFilter: document.querySelector("#priority-filter"),
-  memberFilter: document.querySelector("#member-filter"),
   lastRead: document.querySelector("#last-read"),
   table: document.querySelector("#cards-table"),
   tableCount: document.querySelector("#table-count"),
@@ -78,7 +77,7 @@ function getFilteredCards() {
   if (!data) return [];
   const listId = elements.listFilter.value;
   const priorityKey = elements.priorityFilter.value;
-  const memberId = elements.memberFilter.value;
+  const memberId = state.memberId;
   return data.cards.filter((card) =>
     (!listId || card.listId === listId) &&
     (!priorityKey || card.priorities.some((priority) => priority.key === priorityKey)) &&
@@ -102,10 +101,6 @@ function populateSelect(select, options, firstLabel) {
 function populateFilters(data) {
   populateSelect(elements.listFilter, data.lists.map((list) => ({ id: list.id, name: list.name })), "Todas as listas");
   populateSelect(elements.priorityFilter, data.priorities.map((priority) => ({ id: priority.key, name: priority.label })), "Todas as prioridades");
-  const members = data.members
-    .map((member) => ({ id: member.id, name: member.name }))
-    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  populateSelect(elements.memberFilter, members, "Todos do NISD");
 }
 
 function countCards(cards, now) {
@@ -142,9 +137,13 @@ function renderTeamBadges(members) {
   elements.teamBadges.replaceChildren();
   elements.teamLanyard.hidden = members.length === 0;
 
-  const sortedMembers = members
-    .map((member) => ({ member, name: TEAM_BADGE_DETAILS[member.id]?.name || member.name }))
-    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  const sortedMembers = [
+    { member: { id: "", name: EMPTY_MEMBER_LABEL }, name: EMPTY_MEMBER_LABEL },
+    ...members.map((member) => ({
+      member,
+      name: TEAM_BADGE_DETAILS[member.id]?.name || member.name,
+    })).sort((a, b) => a.name.localeCompare(b.name, "pt-BR")),
+  ];
 
   for (const [index, { member, name }] of sortedMembers.entries()) {
     const details = TEAM_BADGE_DETAILS[member.id] || {};
@@ -170,7 +169,9 @@ function renderTeamBadges(members) {
     const portrait = document.createElement("span");
     portrait.className = "lanyard-portrait";
     portrait.setAttribute("aria-hidden", "true");
-    portrait.textContent = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toLocaleUpperCase("pt-BR");
+    portrait.textContent = member.id
+      ? name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toLocaleUpperCase("pt-BR")
+      : "NISD";
 
     if (details.image) {
       const photo = document.createElement("img");
@@ -185,8 +186,11 @@ function renderTeamBadges(members) {
     personName.type = "button";
     personName.className = "lanyard-name";
     personName.dataset.memberId = member.id;
-    personName.setAttribute("aria-label", `Filtrar demandas de ${name}`);
-    personName.setAttribute("aria-pressed", String(elements.memberFilter.value === member.id));
+    personName.setAttribute(
+      "aria-label",
+      member.id ? `Filtrar demandas de ${name}` : "Mostrar demandas de todos do NISD",
+    );
+    personName.setAttribute("aria-pressed", String(state.memberId === member.id));
     personName.textContent = name;
 
     card.append(portrait, personName);
@@ -201,15 +205,16 @@ function renderTeamBadges(members) {
 
 function updateTeamBadgeSelection() {
   for (const badgeName of elements.teamBadges.querySelectorAll(".lanyard-name")) {
-    badgeName.setAttribute("aria-pressed", String(badgeName.dataset.memberId === elements.memberFilter.value));
+    badgeName.setAttribute("aria-pressed", String(badgeName.dataset.memberId === state.memberId));
   }
 }
 
 elements.teamBadges.addEventListener("click", (event) => {
   const badgeName = event.target.closest(".lanyard-name");
   if (!badgeName) return;
-  elements.memberFilter.value = badgeName.dataset.memberId;
-  elements.memberFilter.dispatchEvent(new Event("change", { bubbles: true }));
+  state.memberId = badgeName.dataset.memberId;
+  updateTeamBadgeSelection();
+  renderDashboard();
 });
 
 elements.teamBadges.addEventListener("pointermove", (event) => {
@@ -297,7 +302,7 @@ function renderCharts(cards, now) {
 
   const filteredIds = new Set(cards.map((card) => card.id));
   const filtersActive = Boolean(
-    elements.listFilter.value || elements.priorityFilter.value || elements.memberFilter.value,
+    elements.listFilter.value || elements.priorityFilter.value || state.memberId,
   );
   const actionCounts = new Map();
   for (const action of state.data.actions) {
@@ -458,6 +463,7 @@ async function loadData(showToast = false) {
     if (!response.ok) throw new Error(`O servidor respondeu com status ${response.status}.`);
     const data = await response.json();
     state.data = data;
+    if (!data.members.some((member) => member.id === state.memberId)) state.memberId = "";
     renderTeamBadges(data.members);
     populateFilters(data);
     updateTeamBadgeSelection();
@@ -481,16 +487,13 @@ function showMessage(message, isError) {
   toastTimeout = setTimeout(() => elements.toast.classList.remove("visible"), 4000);
 }
 
-for (const filter of [elements.listFilter, elements.priorityFilter, elements.memberFilter]) {
-  filter.addEventListener("change", () => {
-    if (filter === elements.memberFilter) updateTeamBadgeSelection();
-    renderDashboard();
-  });
+for (const filter of [elements.listFilter, elements.priorityFilter]) {
+  filter.addEventListener("change", renderDashboard);
 }
 document.querySelector("#clear-filters").addEventListener("click", () => {
   elements.listFilter.value = "";
   elements.priorityFilter.value = "";
-  elements.memberFilter.value = "";
+  state.memberId = "";
   updateTeamBadgeSelection();
   renderDashboard();
 });
